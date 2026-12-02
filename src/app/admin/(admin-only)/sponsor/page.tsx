@@ -7,6 +7,7 @@ import WidgetRowHifi from "@/features/admin-hifi/WidgetRowHifi"
 import BoothVisitorsChart from "@/features/admin/components/Insights/BoothVisitorsChart"
 import { count, dayLabel, percent } from "@/features/admin/components/Insights/format"
 import SponsorPicker from "@/features/admin/components/Insights/SponsorPicker"
+import ReportExport from "@/features/admin/components/ReportExport/ReportExport"
 import LineChartWidget from "@/features/admin/components/LineChartWidget/LineChartWidget"
 import {
   dataSource,
@@ -107,6 +108,7 @@ export default async function AdminSponsorPage({
             sponsor={sponsor.id}
             booth={booth?.booth_id ?? boothId}
           />
+          <ReportExport report="sponsor" params={{ sponsor: sponsor.id, booth: booth?.booth_id ?? boothId }} />
         </>
       }
     >
@@ -170,6 +172,36 @@ export default async function AdminSponsorPage({
           }
         />
       )}
+
+      <PanelHifi
+        title="Laporan semua sponsor dan booth"
+        subtitle="Tombol di kanan atas hanya untuk sponsor dan booth yang dipilih. Di sini semuanya sekaligus, satu bagian per sponsor atau per booth."
+      >
+        <div className={styles.exportRows}>
+          <div className={styles.exportRow}>
+            <p className={styles.note}>Semua sponsor: impressions, klik, CTR, dan klik per hari ({SPONSOR_DAYS} hari terakhir).</p>
+            <ReportExport
+              report="sponsors"
+              label="Unduh laporan semua sponsor"
+              formats={[
+                { value: "pdf", label: "PDF semua sponsor" },
+                { value: "csv", label: "CSV" },
+              ]}
+            />
+          </div>
+          <div className={styles.exportRow}>
+            <p className={styles.note}>Semua booth: visitor, point, jam teramai, dan visitor per jam tiap hari acara.</p>
+            <ReportExport
+              report="booths"
+              label="Unduh laporan semua booth"
+              formats={[
+                { value: "pdf", label: "PDF semua booth" },
+                { value: "csv", label: "CSV" },
+              ]}
+            />
+          </div>
+        </div>
+      </PanelHifi>
     </AdminPageHifi>
   )
 }

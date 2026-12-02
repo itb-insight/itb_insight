@@ -19,10 +19,22 @@ export function registrationState(c: Competition, now = Date.now()): Registratio
  *   pendaftaran sudah ditutup  -> hari final (finalCountdown)
  * title berupa dua baris, mengikuti judul dua baris di desain mobile.
  */
-export function countdownFor(c: Competition, now = Date.now()) {
-  return registrationState(c, now) === "closed"
-    ? { target: c.finalCountdown.date, title: c.finalCountdown.title }
-    : { target: c.registration.closes, title: ["Registration", "countdown"] as [string, string] };
+export function countdownFor(c: Competition, now = Date.now()): Countdown {
+  if (registrationState(c, now) !== "closed") {
+    return { target: c.registration.closes, title: ["Registration", "countdown"], ended: false };
+  }
+  // Setelah hari final/pitching lewat, hitung mundur diganti salam penutup.
+  if (dayAfter(c.finalCountdown.date) <= now) {
+    return { target: c.finalCountdown.date, title: ["Competition", "has ended"], ended: true };
+  }
+  return { target: c.finalCountdown.date, title: c.finalCountdown.title, ended: false };
+}
+
+export type Countdown = { target: string; title: [string, string]; ended: boolean };
+
+/** Awal hari berikutnya: hari final itu sendiri masih menampilkan 00 : 00. */
+function dayAfter(iso: string): number {
+  return Date.parse(iso) + 24 * 60 * 60 * 1000;
 }
 
 /**

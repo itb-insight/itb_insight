@@ -8,6 +8,7 @@ import type {
   SponsorWebDto,
   TrafficDto,
   WebInsightsDto,
+  WebJourneyDto,
 } from "./types"
 
 /**
@@ -148,4 +149,48 @@ export function mockSponsorWeb(days: string[]): SponsorWebDto {
     site_pageviews: 61500,
     daily,
   }
+}
+
+/** /admin/engagement's website half without PostHog: plausible shapes, not real figures. */
+export const MOCK_WEB_JOURNEY: WebJourneyDto = {
+  sessions: 41200,
+  pages_per_session: 2.6,
+  median_session_s: 74,
+  engaged_sessions: 21900,
+  depth: [
+    { label: "1 halaman", count: 15200 },
+    { label: "2 halaman", count: 9800 },
+    { label: "3–4 halaman", count: 9100 },
+    { label: "5–9 halaman", count: 5600 },
+    { label: "10+ halaman", count: 1500 },
+  ],
+  entries: [
+    { label: "/", count: 19800 },
+    { label: "/arcade", count: 7300 },
+    { label: "/event-map", count: 4100 },
+    { label: "/competition/olimpiade-engineering", count: 3200 },
+    { label: "/dashboard", count: 2900 },
+  ],
+  exits: [
+    { label: "/", count: 12100 },
+    { label: "/arcade", count: 8800 },
+    { label: "/dashboard", count: 5200 },
+    { label: "/event-map", count: 4600 },
+    { label: "/login", count: 2300 },
+  ],
+  paths: [
+    { label: "/ → /login → /dashboard", count: 3100 },
+    { label: "/arcade → /arcade/qr", count: 2700 },
+    { label: "/ → /event-map", count: 2200 },
+    { label: "/ → /competition/olimpiade-engineering → /register/olimpiade-engineering", count: 940 },
+    { label: "/dashboard → /arcade → /arcade/area/play-tech", count: 610 },
+  ],
+  transitions: [
+    { label: "/ → /login", count: 5200 },
+    { label: "/login → /dashboard", count: 4800 },
+    { label: "/arcade → /arcade/qr", count: 3900 },
+    { label: "/ → /event-map", count: 3300 },
+    { label: "/dashboard → /arcade", count: 2100 },
+  ],
+  coverage_pct: 92,
 }

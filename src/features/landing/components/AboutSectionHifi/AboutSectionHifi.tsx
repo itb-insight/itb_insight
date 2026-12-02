@@ -79,7 +79,7 @@ export default function AboutSectionHifi() {
               }}
             >
               <div className={styles.infoItem}>
-                <span className={styles.infoLabel}>OPEN FOR PUBLIC!</span>
+                <span className={styles.infoLabel}>THANK YOU FOR COMING!</span>
                 <div className={styles.infoValue}>
                   <img src="/images/icons/calendar-icon.svg" alt="" className={styles.calendarIcon} />
                   <span>28 November 2026</span>

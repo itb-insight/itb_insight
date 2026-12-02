@@ -1,19 +1,17 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import Link from "next/link"
 import styles from "./HeroSectionHifi.module.css"
 import { useIsMobile } from "@/features/landing/hooks/useIsMobile"
-import { useIsSignedIn } from "@/features/landing/hooks/useIsSignedIn"
 
 /** "Scroll ke bawah" jumps to this fraction (0–1) of the page's total scroll distance. Tune freely. */
 const SCROLL_HINT_TARGET = 0.2
 
-// The event has started: the hero shows "D-DAY!" in place of the countdown.
+// The event is over (D-day was 28 November 2026): the hero says goodbye in place of the countdown.
 function Countdown() {
   return (
     <div className={styles.countdown}>
-      <span className={styles.countdownNumber}>D-DAY!</span>
+      <span className={`${styles.countdownNumber} ${styles.farewell}`}>SEE YOU NEXT TIME!</span>
     </div>
   )
 }
@@ -22,7 +20,6 @@ export default function HeroSectionHifi() {
   const [scrollProgress, setScrollProgress] = useState(0)
   const sectionRef = useRef<HTMLElement>(null)
   const isMobile = useIsMobile(768)
-  const signedIn = useIsSignedIn()
 
   const handleScrollHint = () => {
     const max = document.documentElement.scrollHeight - window.innerHeight
@@ -146,17 +143,11 @@ export default function HeroSectionHifi() {
           }}
         >
           <p className={styles.description}>
-            Are you ready for the biggest technological event in ITB?
+            Thank you for being part of ITB Insight 2026. See you next time!
           </p>
-          {signedIn ? (
-            <button type="button" className={styles.registerBtn} onClick={handleExplore}>
-              Explore
-            </button>
-          ) : (
-            <Link href="/signup" className={styles.registerBtn}>
-              Register Now
-            </Link>
-          )}
+          <button type="button" className={styles.registerBtn} onClick={handleExplore}>
+            Explore
+          </button>
         </div>
 
         <button

@@ -13,6 +13,7 @@ import FunnelPanel from "@/features/admin/components/FunnelPanel/FunnelPanel"
 import LiveBoothDetail from "@/features/admin/components/Live/LiveBoothDetail"
 import PageHeader from "@/features/admin/components/PageHeader/PageHeader"
 import PanelUnavailable from "@/features/admin/components/Panel/PanelUnavailable"
+import ReportExport from "@/features/admin/components/ReportExport/ReportExport"
 import SponsorPanel from "@/features/admin/components/SponsorPanel/SponsorPanel"
 import TrafficPanel from "@/features/admin/components/TrafficPanel/TrafficPanel"
 import styles from "../../dashboard.module.css"
@@ -39,6 +40,7 @@ export default async function AdminAnalyticsPage() {
         title="Analytics"
         subtitle="Sponsor, funnel, and engagement detail"
         meta={dataSource() === "live" ? "Live · PostHog + Supabase, last 7 days" : "Mock data"}
+        actions={<ReportExport report="analytics" />}
       />
 
       <div className={styles.body}>

@@ -1,5 +1,5 @@
 import type { ComponentType } from "react"
-import { BarChart3, DoorOpen, FileText, Gamepad2, Gift, Handshake, ImageIcon, KeyRound, ScanLine, Settings, UserRound, Users } from "lucide-react"
+import { BarChart3, DoorOpen, Footprints, FileText, Gamepad2, Gift, Handshake, ImageIcon, KeyRound, ScanLine, Settings, UserRound, Users } from "lucide-react"
 
 import { BOOTH_ACCESS_PATH, BOOTH_SECTION_PATH, DDAY_PATH, GATE_SECTION_PATH } from "@/lib/admin-nav"
 
@@ -55,6 +55,7 @@ export const ADMIN_NAV: AdminNavSection[] = [
       { label: "Dashboard", href: "/admin", icon: HomeIcon, access: "booth" },
       { label: "D-Day", href: DDAY_PATH, icon: CalendarIcon, access: "staff" },
       { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
+      { label: "Engagement", href: "/admin/engagement", icon: Footprints },
       { label: "Web", href: "/admin/web", icon: InternetIcon },
       { label: "User", href: "/admin/registrations", icon: UserRound },
       { label: "Feedback", href: "/admin/feedback", icon: ChatBubbleIcon },

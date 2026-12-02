@@ -29,6 +29,8 @@ import {
   MOCK_TRAFFIC,
 } from "./mockData"
 import { ASSUME_IN_AREA_HOURS, BOOTH_TARGET, isAfterClose } from "./dday"
+import { getEngagementRecap } from "./engagement"
+import { getWebJourney, WEB_JOURNEY_DAYS } from "./webJourney"
 import { bounds, DAY_MS, inRange, lastDays, pct, sampleWeight, TIME_ZONE } from "./query"
 import type {
   BoothLiveDto,
@@ -41,6 +43,7 @@ import type {
   DateRange,
   DivisionActivityDto,
   EngagementDto,
+  EngagementOverviewDto,
   FunnelDto,
   FunnelStageDto,
   KpiDto,
@@ -91,7 +94,9 @@ export { sampleWeight }
 export { getWebInsights, funnelShares, TRAFFIC_SOURCES, WEB_SUMMARY_DAYS } from "./web"
 export { getRegistrations } from "./registrations"
 export { getFeedbackInsights, FEEDBACK_ROW_LIMIT } from "./feedback"
-export { getBoothInsights, getBoothOptions, getSponsorWeb, sponsorOptions, SPONSOR_DAYS } from "./sponsor"
+export { getAllBoothInsights, getBoothInsights, getBoothOptions, getSponsorWeb, sponsorOptions, SPONSOR_DAYS } from "./sponsor"
+export { ENGAGEMENT_TTL, getEngagementRecap, parseDay } from "./engagement"
+export { getWebJourney, PAGE_DEPTH_BANDS, WEB_JOURNEY_DAYS } from "./webJourney"
 
 // ─── Query helpers ───────────────────────────────────────────────────────────
 
@@ -746,4 +751,19 @@ export async function getDDay(now: Date = new Date()): Promise<DDayDto> {
       return null
     })
   return { generated_at: now.toISOString(), since, after_close: isAfterClose(now), data }
+}
+
+// ─── /admin/engagement ───────────────────────────────────────────────────────
+
+/**
+ * Everything on /admin/engagement: one Jakarta day on site (`day`, or the best day with data),
+ * the Insight Arcade, and 30 days of the website. Each part is null when its source failed.
+ */
+export async function getEngagementOverview(day: string | null, now: Date = new Date()): Promise<EngagementOverviewDto> {
+  const [recap, web, scroll] = await Promise.all([
+    getEngagementRecap(day),
+    getWebJourney(now),
+    getEngagement(lastDays(WEB_JOURNEY_DAYS, now)),
+  ])
+  return { generated_at: now.toISOString(), dday: recap.dday, arcade: recap.arcade, web, scroll }
 }

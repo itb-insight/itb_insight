@@ -9,7 +9,7 @@ import {
 } from "@/features/landing/components/MediaPartnersSectionHifi/partners"
 
 import { mockSponsorWeb } from "./mockData"
-import { bounds, dayKeys, inRange, jakartaDay, lastDays, sampleWeight, selectAll, TIME_ZONE } from "./query"
+import { bounds, dayKeys, inRange, jakartaDay, lastDays, sampleWeight, selectAll, selectAllParallel, TIME_ZONE } from "./query"
 import type { BoothDayDto, BoothInsightsDto, DateRange, SponsorOptionDto, SponsorWebDto } from "./types"
 
 /** The sponsor page's web figures cover this many days. */
@@ -138,6 +138,58 @@ export async function getBoothInsights(boothId: string): Promise<BoothInsightsDt
     }
   } catch (err) {
     console.error("[admin sponsor] booth query failed:", err instanceof Error ? err.message : err)
+    return null
+  }
+}
+
+export type BoothInsightsWithAreaDto = BoothInsightsDto & { category: string }
+
+/**
+ * Every booth's visitors (QR scans, all days), for the all-booths report: one paged read of the
+ * scans, grouped here, instead of a query per booth. Active booths without scans are included.
+ * null when a query fails.
+ */
+export async function getAllBoothInsights(): Promise<BoothInsightsWithAreaDto[] | null> {
+  try {
+    const supabase = createServiceClient()
+    const [booths, rows, checkedIn] = await Promise.all([
+      selectAll<{ id: string; name: string; category: string; is_active: boolean }>((client) =>
+        client.from("booths").select("id, name, category, is_active").order("name").order("id"),
+      ),
+      selectAllParallel<Scan & { booth_id: string }>((client) =>
+        client
+          .from("booth_scan_events")
+          .select("booth_id, user_id, captured_at, points_awarded, bonus_points", { count: "exact" })
+          .not("booth_id", "is", null)
+          .order("id"),
+      ),
+      supabase.from("visitor_tickets").select("*", { count: "exact", head: true }).eq("checked_in", true),
+    ])
+    if (checkedIn.error) return null
+
+    const byBooth = new Map<string, Scan[]>()
+    for (const row of rows) {
+      const list = byBooth.get(row.booth_id)
+      if (list) list.push(row)
+      else byBooth.set(row.booth_id, [row])
+    }
+    return booths
+      .filter((booth) => booth.is_active || byBooth.has(booth.id))
+      .map((booth) => {
+        const scans = byBooth.get(booth.id) ?? []
+        return {
+          booth_id: booth.id,
+          name: booth.name,
+          category: booth.category,
+          visitors: new Set(scans.map((s) => s.user_id)).size,
+          points: scans.reduce((sum, s) => sum + (s.points_awarded ?? 0) + (s.bonus_points ?? 0), 0),
+          checked_in: checkedIn.count ?? 0,
+          days: boothDays(scans),
+        }
+      })
+      .sort((a, b) => b.visitors - a.visitors || a.name.localeCompare(b.name))
+  } catch (err) {
+    console.error("[admin sponsor] all-booth query failed:", err instanceof Error ? err.message : err)
     return null
   }
 }

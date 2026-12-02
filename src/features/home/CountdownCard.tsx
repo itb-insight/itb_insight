@@ -48,10 +48,10 @@ export default function CountdownCard({ target = COUNTDOWN_TARGET, serverNow }: 
 
   return (
     <section className={`${cardStyles.surface} ${styles.card}`}>
-      <h2 className={styles.label}>Countdown to D-Day</h2>
+      <h2 className={styles.label}>{left === "over" ? "ITB Insight 2026" : "Countdown to D-Day"}</h2>
 
       {left === "today" || left === "over" ? (
-        <p className={styles.value}>{left === "today" ? "D-Day!" : "Sampai jumpa!"}</p>
+        <p className={styles.value}>{left === "today" ? "D-Day!" : "See you next time!"}</p>
       ) : (
         <div className={styles.units} role="timer" aria-live="off">
           {(

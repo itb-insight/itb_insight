@@ -89,3 +89,18 @@
     max-width: 100%;
   }
 }
+
+/* "Laporan semua sponsor dan booth" on /admin/sponsor: a line of text and its download buttons. */
+.exportRows {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.exportRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}

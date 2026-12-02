@@ -25,6 +25,8 @@ import { formatClock, type RangeKey } from "@/features/admin/data/timeRange"
 import type { DDayDataDto, DDayDto } from "@/features/admin/data/types"
 import StaffScanTable from "@/features/dashboard-tables/StaffScanTable"
 import { AdminPageHifi, AdminPill } from "@/layouts/AdminShellHifi/AdminShellHifi"
+import ReportExport from "@/features/admin/components/ReportExport/ReportExport"
+import StaffLogPanel from "@/features/admin/components/ReportExport/StaffLogPanel"
 
 import styles from "./DDay.module.css"
 import LiveVisitorsPanel from "./LiveVisitorsPanel"
@@ -40,7 +42,7 @@ const median = (seconds: number | null) => (seconds === null ? "belum ada data" 
  * /admin/d-day for every staff member: today's live headcount, check-ins, booths and staff scans.
  * Server-rendered figures first, then GET /api/admin/d-day every 30 s (admin_dday, migration 0028).
  */
-export default function DDayDashboard({ initial }: { initial: DDayDto }) {
+export default function DDayDashboard({ initial, canExport = false }: { initial: DDayDto; canExport?: boolean }) {
   const { data: dto, failed } = useDDayData(initial)
 
   return (
@@ -51,6 +53,7 @@ export default function DDayDashboard({ initial }: { initial: DDayDto }) {
         <>
           <UpdatedAgoPill at={dto.generated_at} failed={failed} />
           <AdminPill>Hari ini, {DATE.format(new Date(dto.generated_at))}</AdminPill>
+          {canExport ? <ReportExport report="dday" /> : null}
         </>
       }
     >
@@ -61,6 +64,7 @@ export default function DDayDashboard({ initial }: { initial: DDayDto }) {
           <p className={styles.unavailable}>Halaman ini mencoba lagi otomatis setiap 30 detik.</p>
         </PanelHifi>
       )}
+      {canExport ? <StaffLogPanel /> : null}
     </AdminPageHifi>
   )
 }

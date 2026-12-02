@@ -5,6 +5,7 @@ import RatingBarsHifi from "@/features/admin-hifi/RatingBarsHifi"
 import SummaryCardsHifi from "@/features/admin-hifi/SummaryCardsHifi"
 import { count, percent, stampLabel } from "@/features/admin/components/Insights/format"
 import { FEEDBACK_ROW_LIMIT, getFeedbackInsights } from "@/features/admin/data/adapters"
+import ReportExport from "@/features/admin/components/ReportExport/ReportExport"
 
 export const dynamic = "force-dynamic"
 export const metadata = {
@@ -45,6 +46,7 @@ export default async function AdminFeedbackPage() {
         <>
           <AdminPill dot>Live · Supabase</AdminPill>
           <AdminPill>Semua form feedback</AdminPill>
+          <ReportExport report="feedback" />
         </>
       }
     >

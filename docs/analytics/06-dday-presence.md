@@ -92,4 +92,4 @@ update public.profiles set presence_consent_at = null where presence_consent_at 
 update public.profiles set left_area_at = null where left_area_at is not null;
 ```
 
-Export the aggregates you want to keep first (e.g. the booth leaderboard from `/admin/analytics`).
+Export the aggregates you want to keep first: the Engagement report (`/admin/engagement`, PDF or CSV) holds presence visits and median dwell per booth.

@@ -397,3 +397,158 @@ export interface BoothInsightsDto {
   /** Event days with scans, oldest first. */
   days: BoothDayDto[]
 }
+
+// ─── /admin/engagement ───────────────────────────────────────────────────────
+
+/** A label and how many. Route and transition lists keep only those with ≥ MIN_GROUP (journey.ts). */
+export interface CountItemDto {
+  label: string
+  count: number
+}
+
+export interface RouteStepDto {
+  step: number
+  label: string
+  count: number
+  /** Of the visitors who reached the step before, percent. */
+  share: number
+}
+
+export interface EngagementBoothDto {
+  id: string
+  name: string
+  /** booths.category and its label (BOOTH_CATEGORIES). */
+  category: string
+  area: string
+  /** Distinct visitors with a scan here that day. */
+  visitors: number
+  scans: number
+  points: number
+  /** Visitors who also got the booth's Bonus. */
+  bonus_visitors: number
+  /** Visitors whose first / last booth of the day this was. */
+  first_stop: number
+  last_stop: number
+  /** Opt-in presence: visits of VISIT_MIN_SECONDS or more, and their median length. A sample. */
+  presence_visits: number
+  median_dwell_s: number | null
+}
+
+export interface EngagementAreaDto {
+  category: string
+  label: string
+  booths: number
+  /** Distinct visitors with at least one booth in the area. */
+  visitors: number
+  /** Distinct (visitor, booth) pairs in the area. */
+  visits: number
+}
+
+export interface DDayRecapDto {
+  /** Jakarta calendar day, "YYYY-MM-DD". */
+  day: string
+  /** Days with gate check-ins or booth scans (committee left out), newest first. */
+  days: Array<{ day: string; check_ins: number; scans: number }>
+  totals: {
+    /** Distinct visitors with a check-in or a booth scan. */
+    visitors: number
+    checked_in: number
+    /** People the checked-in visitors represent (profiles.represented_count, 0027). */
+    represented: number
+    booth_visitors: number
+    /** Distinct (visitor, booth) pairs. */
+    booth_visits: number
+    booth_scans: number
+    points: number
+    /** Committee accounts left out of every figure. */
+    committee_excluded: number
+  }
+  /** 30-minute slots, Jakarta clock ("08.30"), first to last activity of the day. */
+  timeline: Array<{ slot: string; check_ins: number; scans: number; active: number }>
+  /** Visitors → checked in → ≥1 / ≥5 / ≥target booths → quest approved → prize claimed. */
+  depth: CountItemDto[]
+  booths: EngagementBoothDto[]
+  areas: EngagementAreaDto[]
+  journey: {
+    /** Visitors with at least one booth, and with two or more (who have a route). */
+    visitors: number
+    multi_stop: number
+    /** The typical area route, from the gate (typicalRoute). */
+    route: RouteStepDto[]
+    /** The most common area routes (consecutive stops in one area collapsed). */
+    area_routes: CountItemDto[]
+    /** Booth to next booth. */
+    transitions: CountItemDto[]
+    /** Area to next area, staying in the same area included. */
+    area_flows: CountItemDto[]
+    first_stops: CountItemDto[]
+    last_stops: CountItemDto[]
+    /** Number of booths per visitor, in bands (STOP_BANDS). */
+    stops: CountItemDto[]
+    medians: {
+      checkin_to_first_scan_s: number | null
+      between_booths_s: number | null
+      first_to_last_scan_s: number | null
+    }
+  }
+  /** null when nobody had presence on that day (or the rows were deleted after the event). */
+  presence: { visitors: number; visits: number; median_dwell_s: number | null } | null
+}
+
+export interface ArcadeQuestStatDto {
+  slug: string
+  title: string
+  points: number
+  /** sidequests.verify: proof, auto_gate, auto_feedback, auto_referral, staff, … */
+  verify: string
+  participants: number
+  approved: number
+  pending: number
+  rejected: number
+}
+
+export interface ArcadeRecapDto {
+  window: { opens_at: string; freezes_at: string } | null
+  /** Ranked players (points > 0, committee left out), as on the arcade board. */
+  players: number
+  points_total: number
+  points_median: number | null
+  points_p90: number | null
+  points_max: number | null
+  histogram: CountItemDto[]
+  /** Where the ranked players' points came from. */
+  sources: Array<{ key: string; label: string; points: number }>
+  quest_players: number
+  quests: ArcadeQuestStatDto[]
+  collections: Array<{ slug: string; title: string; bonus: number; completed: number }>
+  prizes: Array<{ tier: number; name: string; stock: number | null; claimed: number }>
+}
+
+export interface WebJourneyDto {
+  sessions: number
+  pages_per_session: number
+  median_session_s: number
+  /** Sessions with two or more page views, or a minute or more on the site. */
+  engaged_sessions: number
+  /** Page views per session, in bands. */
+  depth: CountItemDto[]
+  /** First and last page of each session (normalizePath). */
+  entries: CountItemDto[]
+  exits: CountItemDto[]
+  /** null = the sequence query failed. */
+  paths: CountItemDto[] | null
+  transitions: CountItemDto[] | null
+  /** The share of sessions the path figures cover (the query keeps the most common sequences). */
+  coverage_pct: number | null
+}
+
+export interface EngagementOverviewDto {
+  generated_at: string
+  /** null = the Supabase reads failed. */
+  dday: DDayRecapDto | null
+  arcade: ArcadeRecapDto | null
+  /** null = PostHog failed (mock figures without PostHog query credentials). */
+  web: WebJourneyDto | null
+  /** Scroll depth by device and drone timings, as on /admin/analytics. */
+  scroll: EngagementDto | null
+}

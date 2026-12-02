@@ -4,6 +4,7 @@ import SummaryCardsHifi from "@/features/admin-hifi/SummaryCardsHifi"
 import TeamRegistrationTable from "@/features/dashboard-tables/TeamRegistrationTable"
 import { count } from "@/features/admin/components/Insights/format"
 import { getRegistrations } from "@/features/admin/data/adapters"
+import ReportExport from "@/features/admin/components/ReportExport/ReportExport"
 
 export const dynamic = "force-dynamic"
 export const metadata = {
@@ -19,7 +20,12 @@ export default async function AdminRegistrationsPage() {
     <AdminPageHifi
       title="User"
       subtitle="Pendaftaran tim dan kehadiran finalis"
-      meta={<AdminPill dot={data !== null}>{data ? "Live · Supabase" : "Database tidak tersedia"}</AdminPill>}
+      meta={
+        <>
+          <AdminPill dot={data !== null}>{data ? "Live · Supabase" : "Database tidak tersedia"}</AdminPill>
+          {data ? <ReportExport report="registrations" /> : null}
+        </>
+      }
     >
       {data ? (
         <>

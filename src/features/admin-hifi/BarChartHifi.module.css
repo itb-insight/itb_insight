@@ -66,3 +66,14 @@
   font-size: 12px;
   line-height: 14px;
 }
+
+/* Long labels (routes, booth names) wrap instead of pushing the number off the card. */
+.stackedHead .text:first-child {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.stackedHead .text:last-child {
+  flex: none;
+}

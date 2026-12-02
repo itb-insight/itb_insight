@@ -6,6 +6,7 @@ import SummaryCardsHifi from "@/features/admin-hifi/SummaryCardsHifi"
 import WidgetRowHifi from "@/features/admin-hifi/WidgetRowHifi"
 import { count, minutesSeconds, percent } from "@/features/admin/components/Insights/format"
 import WebVisitsChart from "@/features/admin/components/Insights/WebVisitsChart"
+import ReportExport from "@/features/admin/components/ReportExport/ReportExport"
 import {
   dataSource,
   funnelShares,
@@ -54,6 +55,7 @@ export default async function AdminWebPage() {
         <>
           <AdminPill dot={live}>{live ? "Live · PostHog" : "Mock data"}</AdminPill>
           <AdminPill>{WEB_SUMMARY_DAYS} hari terakhir</AdminPill>
+          <ReportExport report="web" />
         </>
       }
     >

@@ -73,9 +73,12 @@ export default function CountdownSection({
   title,
   titleY,
   cardY,
+  ended = false,
 }: {
   target: string;
   title: [string, string];
+  /** Lomba sudah selesai: kartu berisi salam penutup, bukan angka. */
+  ended?: boolean;
   /** Y judul dan kartu; dihitung di mobileLayout.ts (Figma: 1034 dan 1130) */
   titleY: number;
   cardY: number;
@@ -116,6 +119,11 @@ export default function CountdownSection({
           height: 144,
         }}
       >
+        {ended ? (
+          <p className="text-grad" style={{ ...numberStyle, fontSize: 26, lineHeight: "32px", margin: 0, textAlign: "center", padding: "0 24px" }}>
+            SEE YOU NEXT TIME!
+          </p>
+        ) : (
         <div className="grid w-full grid-cols-[1fr_auto_1fr] items-start px-[36px]">
           <div className="text-center">
             <div className="text-grad" style={numberStyle}>
@@ -144,6 +152,7 @@ export default function CountdownSection({
             </div>
           </div>
         </div>
+        )}
       </div>
     </>
   );

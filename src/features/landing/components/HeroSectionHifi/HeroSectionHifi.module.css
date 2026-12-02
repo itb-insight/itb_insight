@@ -67,6 +67,13 @@
   line-height: 1;
 }
 
+/* "See you next time!": longer than the countdown digits, so smaller and allowed to wrap. */
+.farewell {
+  font-size: clamp(2.5rem, 5.5cqw, 5rem);
+  text-align: center;
+  text-wrap: balance;
+}
+
 .countdownLabel {
   font-family: 'Bitcount', monospace;
   font-size: clamp(2rem, 5cqw, 4rem);
@@ -191,6 +198,11 @@
 
   .countdownNumber {
     font-size: var(--cd-num);
+  }
+
+  .farewell {
+    font-size: clamp(2rem, 11cqw, 3rem);
+    max-width: 90cqw;
   }
 
   .countdownLabel {

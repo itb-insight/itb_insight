@@ -82,3 +82,36 @@ export async function selectAll<T>(
   }
   return rows
 }
+
+/**
+ * Like selectAll, but reads the row count from the first page and fetches the rest
+ * `concurrency` pages at a time. For tables of tens of thousands of rows (D-day scans). `build`
+ * must select with `{ count: "exact" }` and order by a unique column; rows written while it runs
+ * may be missed or doubled, which is fine for after-the-fact analytics.
+ */
+export async function selectAllParallel<T>(
+  build: (supabase: ReturnType<typeof createServiceClient>) => {
+    range: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown; count?: number | null }>
+  },
+  { pageSize = 1000, maxRows = 200_000, concurrency = 6 }: { pageSize?: number; maxRows?: number; concurrency?: number } = {},
+): Promise<T[]> {
+  const supabase = createServiceClient()
+  const fail = (error: unknown) => (error instanceof Error ? error : new Error(JSON.stringify(error)))
+
+  const first = await build(supabase).range(0, pageSize - 1)
+  if (first.error) throw fail(first.error)
+  const rows: T[] = Array.isArray(first.data) ? [...(first.data as T[])] : []
+  const total = Math.min(first.count ?? rows.length, maxRows)
+  if (rows.length < pageSize || total <= pageSize) return rows
+
+  const starts: number[] = []
+  for (let from = pageSize; from < total; from += pageSize) starts.push(from)
+  for (let i = 0; i < starts.length; i += concurrency) {
+    const pages = await Promise.all(starts.slice(i, i + concurrency).map((from) => build(supabase).range(from, from + pageSize - 1)))
+    for (const page of pages) {
+      if (page.error) throw fail(page.error)
+      if (Array.isArray(page.data)) rows.push(...(page.data as T[]))
+    }
+  }
+  return rows
+}

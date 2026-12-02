@@ -5,6 +5,7 @@ import { registerEnabled } from "@/features/competition/status";
 import CompetitionInfo, { FeeTiers } from "@/features/competition/info/CompetitionInfo";
 import Collaboration from "@/features/competition/Collaboration";
 import DesktopCountdown from "@/features/compe-desktop/DesktopCountdown";
+import type { Countdown } from "@/features/competition/status";
 
 const vw = (px: number) => `${(px / 1728) * 100}vw`;
 /**
@@ -110,7 +111,7 @@ export default function CompetitionDesktopLayout({
 }: {
   competition: Competition;
   /** Target & judul hitung mundur (status.ts countdownFor) */
-  countdown: { target: string; title: [string, string] };
+  countdown: Countdown;
 }) {
   const d = competition.desktop;
   const heroButtons = [
@@ -349,6 +350,11 @@ export default function CompetitionDesktopLayout({
               zIndex: 1,
             }}
           >
+            {countdown.ended ? (
+              <p style={{ ...textPlainIce, fontFamily: fontExcratch, fontSize: fluid(56), lineHeight: 1.2, textAlign: "center", margin: 0 }}>
+                SEE YOU NEXT TIME!
+              </p>
+            ) : (
             <div
               style={{
                 display: "grid",
@@ -367,6 +373,7 @@ export default function CompetitionDesktopLayout({
                 labelStyle={{ ...textPlainIce, fontFamily: fontGabarito, fontWeight: 700, fontSize: fluid(32), lineHeight: 1 }}
               />
             </div>
+            )}
           </div>
         </section>
 

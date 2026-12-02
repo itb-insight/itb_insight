@@ -88,6 +88,7 @@ export default async function CompetitionPage({
                 <CountdownSection
                   target={countdown.target}
                   title={countdown.title}
+                  ended={countdown.ended}
                   titleY={layout.countdownTitleY}
                   cardY={layout.countdownCardY}
                 />

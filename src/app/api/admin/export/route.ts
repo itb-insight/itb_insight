@@ -5,21 +5,9 @@ import { getScopedUser } from '@/lib/admin'
 import { createServiceClient } from '@/lib/supabase/server'
 import { recordAuditLog } from '@/lib/audit'
 import { buildFeedbackExport } from '@/lib/feedback/export'
+import { toCsvRow } from '@/lib/csv'
 
 export const dynamic = 'force-dynamic'
-
-function escapeCsvCell(value: unknown): string {
-  if (value === null || value === undefined) return '""'
-  let str = String(value)
-  // CSV/formula injection: spreadsheet apps execute text cells starting with these.
-  // Free-text fields (feedback, inquiries) come from anonymous users.
-  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(str)) str = `'${str}`
-  return `"${str.replace(/"/g, '""')}"`
-}
-
-function toCsvRow(cells: unknown[]): string {
-  return cells.map(escapeCsvCell).join(',')
-}
 
 export async function GET(request: NextRequest) {
   const auth = await getScopedUser(request, ['admin'])

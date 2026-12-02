@@ -38,6 +38,8 @@ function questLinks(q: ArcadeSideQuest): Array<{ href: string; label: string }> 
   }
   if (!q.shortcutUrl) return []
   if (q.proofKind === "answer" && q.shortcutUrl === "/") return [{ href: "/", label: "Buka itbinsight.com" }]
+  // Add Yours quests link to the story with the sticker (migration 0042).
+  if (q.shortcutUrl.includes("instagram.com/stories/")) return [{ href: q.shortcutUrl, label: "Buka story Add Yours" }]
   const instagram = q.shortcutUrl.includes("instagram.com/")
   return [{ href: q.shortcutUrl, label: instagram ? `Buka Instagram @${SOCIAL.instagram.handle}` : "Buka tautan quest" }]
 }

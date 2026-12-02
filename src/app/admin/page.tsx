@@ -20,6 +20,7 @@ import LiveDashboard from "@/features/admin/components/Live/LiveDashboard"
 import PageHeader from "@/features/admin/components/PageHeader/PageHeader"
 import PanelUnavailable from "@/features/admin/components/Panel/PanelUnavailable"
 import RecentEventsPanel from "@/features/admin/components/RecentEventsPanel/RecentEventsPanel"
+import ReportExport from "@/features/admin/components/ReportExport/ReportExport"
 import SponsorPanel from "@/features/admin/components/SponsorPanel/SponsorPanel"
 import TrafficPanel from "@/features/admin/components/TrafficPanel/TrafficPanel"
 import { getAdminAccess } from "@/lib/admin-access"
@@ -58,6 +59,7 @@ export default async function AdminDashboardPage() {
         title="Dashboard"
         subtitle="Cross-division overview"
         meta={dataSource() === "live" ? "Live · PostHog + Supabase, last 7 days" : "Mock data"}
+        actions={access?.isAdmin ? <ReportExport report="overview" /> : undefined}
       />
 
       <div className={styles.body}>

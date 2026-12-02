@@ -24,5 +24,5 @@ export default async function DDayPage() {
   const access = await getAdminAccess(user)
   if (!access.staff) notFound()
 
-  return <DDayDashboard initial={await getDDay()} />
+  return <DDayDashboard initial={await getDDay()} canExport={access.isAdmin} />
 }

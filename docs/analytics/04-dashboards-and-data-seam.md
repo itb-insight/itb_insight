@@ -35,6 +35,51 @@ so pages still import from the seam. Shared helpers (`lastDays`, `inRange`, `sam
 | Feedback | `getFeedbackInsights` | Supabase: all `feedback_forms` and submissions. Ratings per form (overall) and per other star/scale question rescaled to 0–5; response rate = checked-in visitors (`gate_check_ins`) who responded ÷ checked-in visitors. The table shows the newest 1,000. |
 | Sponsor | `getSponsorWeb`, `getBoothInsights` | Sponsors and booths aren't linked in the database, so the admin picks both (`?sponsor=&booth=`). PostHog, 14 days: media-partner section impressions (shared by every partner) and this partner's clicks. Supabase: the booth's QR scans per Jakarta hour and day, against checked-in tickets. Map hotspot opens and booth feedback have no source yet. |
 
+## Engagement (`/admin/engagement`)
+
+Admin only. How visitors took part, as aggregates. Adapter `getEngagementOverview(day)`.
+
+| Part | Source |
+| --- | --- |
+| D-Day (`engagement.ts`, `engagementRecap.ts`) | Supabase, one Jakarta day (`?day=`, default the arcade's day): gate check-ins, booth scans, opt-in presence. Totals, 30-minute timeline, depth funnel, booths, areas, and inferred routes (`journey.ts`): a visitor's route is the order of their first scan at each booth; the typical route follows the most common next area among those who took the previous step. Cached 5 minutes per day. |
+| Insight Arcade | Supabase: the board (`arcade_leaderboard`), point bands, where points came from (board rules), quests, collections, prizes. |
+| Website (`webJourney.ts`) | PostHog, 30 days: sessions, pages per session, engaged sessions, entry and exit pages, page sequences and transitions. Paths are normalized (`normalizePath`): ids, team codes and tokens are masked. |
+
+Committee accounts are left out everywhere. Routes, transitions and page paths taken by fewer than
+`MIN_GROUP` (3) visitors or sessions are dropped, so nobody can be singled out by an unusual path.
+
+## Exports (PDF and CSV)
+
+Every analytics page (Dashboard, Analytics, Engagement, D-Day, Web, User, Feedback, Sponsor) has
+"PDF / CSV" buttons. The Sponsor page also has "Laporan semua sponsor dan booth": `sponsors` (one
+section per media partner, PostHog) and `booths` (one section per booth with visitors per hour,
+`getAllBoothInsights`: one paged read of all scans). All buttons (`ReportExport`) are shown to
+admins only. They call
+`GET /api/admin/reports/<report>?format=pdf|csv` (admin role checked, every download written to
+`audit_logs`). `src/features/admin/reports/build.ts` builds a report from the page's own adapters;
+`render-pdf.ts` (a small dependency-free PDF writer in `src/lib/pdf/`) and `render-csv.ts` turn it
+into a file.
+
+Reports hold aggregates only: no names, emails, phone numbers, account ids, team names, staff names
+or free-text answers. Per-person data stays in the older audited export, `GET /api/admin/export`.
+
+## Staff activity log (`GET /api/admin/staff-log`)
+
+The "Log aktivitas staff" panel on `/admin/engagement` and `/admin/d-day`, admins only. Always D-Day,
+28 November (the Insight Arcade's day from `arcade_settings`, else `DDAY`); a `day` parameter is
+ignored. `src/features/admin/data/staffLog.ts` joins that Jakarta day of
+`gate_check_ins`, `booth_scan_events`, `reward_claims`, `booth_staff_assignments`, `arcade_duties`
+and `audit_logs` (role switches are `PROFILE_ROLE_CHANGED`, written by the 0029 trigger), with names.
+
+- `format=csv`: the full log, one row per event, names next to ids. Audit rows that repeat a table
+  event (booth award, gate check-in, prize claim) are left out; the table row is complete.
+- `format=pdf` / `format=summary`: who worked where and when (from where they scanned), the booth
+  roster and arcade duties, role switches, and notable events (corrections, deductions, awards
+  synced 2+ minutes late from an offline phone, voided proofs, stock changes, exports).
+
+Unlike the reports this is per-person data. Emails, phone numbers, IPs and QR codes are never
+written out (`metadataText`), and every download is logged as `STAFF_LOG_EXPORT`.
+
 ## Rules
 
 - **Mock fallback.** Without `POSTHOG_PROJECT_ID` + `POSTHOG_PERSONAL_API_KEY`, the PostHog-backed
